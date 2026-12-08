@@ -28,6 +28,7 @@ import { ReportsPage } from './pages/reports/ReportsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 import { ProfilePage } from './pages/settings/ProfilePage';
 import { UsersManagementPage } from './pages/settings/UsersManagementPage';
+import { AuditLogsPage } from './pages/settings/AuditLogsPage';
 
 export function App() {
   return (
@@ -79,6 +80,14 @@ export function App() {
               element={
                 <ProtectedRoute allowedRoles={['CLUSTER_ADMIN']}>
                   <UsersManagementPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="audit-logs"
+              element={
+                <ProtectedRoute allowedRoles={['CLUSTER_ADMIN']}>
+                  <AuditLogsPage />
                 </ProtectedRoute>
               }
             />

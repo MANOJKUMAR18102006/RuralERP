@@ -1,4 +1,5 @@
 import Artisan from '../models/Artisan.js';
+import ArtisanProfile from '../models/ArtisanProfile.js';
 import ProductionTask from '../models/ProductionTask.js';
 import Attendance from '../models/Attendance.js';
 import WageRecord from '../models/WageRecord.js';
@@ -124,11 +125,20 @@ export const updateArtisan = async (req, res) => {
 
 export const getMyArtisanDashboard = async (req, res) => {
   try {
-    const artisan = await Artisan.findOne({ user: req.user._id, cluster: req.clusterId });
+    let artisan = await Artisan.findOne({ user: req.user._id, cluster: req.clusterId });
     if (!artisan) {
-      return res.status(404).json({
-        success: false,
-        message: 'No artisan profile linked to your user account.',
+      const profile = await ArtisanProfile.findOne({ user: req.user._id, cluster: req.clusterId });
+      artisan = await Artisan.create({
+        user: req.user._id,
+        name: req.user.name,
+        phone: req.user.phone || '0000000000',
+        email: req.user.email || '',
+        specialization: profile?.craftType || 'Handloom Weaving',
+        skills: profile?.skills || [],
+        experienceYears: profile?.experienceYears || 0,
+        wageType: 'PIECE_RATE',
+        wageRate: profile?.dailyWageRate || 0,
+        cluster: req.clusterId,
       });
     }
 
