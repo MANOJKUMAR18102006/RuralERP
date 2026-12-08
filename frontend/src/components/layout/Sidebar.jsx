@@ -13,6 +13,7 @@ import {
   Sparkles,
   BarChart3,
   Settings,
+  UserCog,
   ChevronLeft,
   ChevronRight,
   Leaf,
@@ -32,6 +33,7 @@ export const navItems = [
   { label: 'Finance', path: '/finance', icon: Wallet },
   { label: 'AI Intelligence', path: '/ai', icon: Sparkles },
   { label: 'Reports', path: '/reports', icon: BarChart3 },
+  { label: 'User Management', path: '/users', icon: UserCog },
   { label: 'Settings', path: '/settings', icon: Settings },
 ];
 

@@ -1,62 +1,88 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import api from '../services/api';
 
 const AuthContext = createContext(null);
 
-const DEFAULT_USER = {
-  id: 'usr-001',
-  name: 'Manojkumar',
-  email: 'manoj@ruralerp.org',
-  role: 'Cluster Admin',
-  clusterName: 'Kutch Handloom & Craft Cluster',
-  avatarInitials: 'RD',
-};
-
 export const ROLES = [
-  'Cluster Admin',
-  'Production Supervisor',
-  'Inventory Manager',
-  'Artisan',
-  'Accountant',
+  'CLUSTER_ADMIN',
+  'PRODUCTION_SUPERVISOR',
+  'INVENTORY_MANAGER',
+  'ARTISAN',
+  'ACCOUNTANT',
 ];
 
+export const ROLE_LABELS = {
+  CLUSTER_ADMIN: 'Cluster Admin',
+  PRODUCTION_SUPERVISOR: 'Production Supervisor',
+  INVENTORY_MANAGER: 'Inventory Manager',
+  ARTISAN: 'Artisan',
+  ACCOUNTANT: 'Accountant',
+};
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(DEFAULT_USER);
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const login = (credentials) => {
-    setUser({
-      ...DEFAULT_USER,
-      email: credentials.email || DEFAULT_USER.email,
-      role: credentials.role || DEFAULT_USER.role,
-    });
-    setIsAuthenticated(true);
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        const res = await api.get('/auth/me');
+        if (res.data?.success) {
+          setUser(res.data.user);
+        }
+      } catch {
+        localStorage.removeItem('ruralerp_token');
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    initAuth();
+  }, []);
+
+  const login = async (credentials) => {
+    const res = await api.post('/auth/login', credentials);
+    if (res.data?.token) {
+      localStorage.setItem('ruralerp_token', res.data.token);
+    }
+    setUser(res.data.user);
+    return res.data;
   };
 
-  const register = (details) => {
-    setUser({
-      ...DEFAULT_USER,
-      name: details.name || DEFAULT_USER.name,
-      email: details.email || DEFAULT_USER.email,
-      role: details.role || 'Cluster Admin',
-      clusterName: details.clusterName || DEFAULT_USER.clusterName,
-    });
-    setIsAuthenticated(true);
+  const register = async (details) => {
+    const res = await api.post('/auth/register', details);
+    if (res.data?.token) {
+      localStorage.setItem('ruralerp_token', res.data.token);
+    }
+    setUser(res.data.user);
+    return res.data;
   };
 
-  const logout = () => {
-    localStorage.removeItem('ruralerp_token');
-    setUser(null);
-    setIsAuthenticated(false);
+  const logout = async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Ignore network errors on logout
+    } finally {
+      localStorage.removeItem('ruralerp_token');
+      setUser(null);
+    }
+  };
+
+  const updateUserState = (updatedUser) => {
+    setUser(updatedUser);
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        isAuthenticated,
+        loading,
+        isAuthenticated: Boolean(user),
         login,
         register,
         logout,
+        updateUserState,
       }}
     >
       {children}

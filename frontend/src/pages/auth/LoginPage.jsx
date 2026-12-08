@@ -1,21 +1,30 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Leaf, LogIn } from 'lucide-react';
-import { useAuth, ROLES } from '../../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { FormInput } from '../../components/common/FormInput';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
 
 export function LoginPage() {
-  const [email, setEmail] = useState('rajeshwari@ruralerp.org');
-  const [password, setPassword] = useState('••••••••');
-  const [role, setRole] = useState('Cluster Admin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    login({ email, role });
-    navigate('/');
+    setError('');
+    setSubmitting(true);
+    try {
+      await login({ email, password });
+      navigate('/');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid email or password.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -35,8 +44,14 @@ export function LoginPage() {
 
         <h2 className="text-lg font-semibold text-charcoal">Sign in to your cluster</h2>
         <p className="mt-1 text-sm text-charcoal-muted">
-          Phase 1 preview authentication — real JWT auth will be connected in Phase 2.
+          Enter your credentials to access your manufacturing workspace.
         </p>
+
+        {error && (
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <FormInput
@@ -45,6 +60,7 @@ export function LoginPage() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@cluster.org"
             required
           />
           <FormInput
@@ -53,28 +69,20 @@ export function LoginPage() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            placeholder="Enter your password"
             required
           />
 
-          <div>
-            <label htmlFor="role" className="mb-1.5 block text-sm font-medium text-charcoal">
-              Role
-            </label>
-            <select
-              id="role"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm text-charcoal focus:border-forest-600 focus:outline-none focus:ring-1 focus:ring-forest-600"
+          <div className="flex items-center justify-end">
+            <Link
+              to="/forgot-password"
+              className="text-xs font-medium text-forest-700 hover:text-forest-800"
             >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
+              Forgot password?
+            </Link>
           </div>
 
-          <PrimaryButton type="submit" icon={LogIn} className="w-full">
+          <PrimaryButton type="submit" icon={LogIn} loading={submitting} className="w-full">
             Sign In
           </PrimaryButton>
         </form>

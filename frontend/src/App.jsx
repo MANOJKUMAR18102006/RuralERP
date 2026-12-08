@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { MainLayout } from './layouts/MainLayout';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { OrdersPage } from './pages/orders/OrdersPage';
 import { ProductsPage } from './pages/products/ProductsPage';
@@ -17,6 +18,8 @@ import { FinancePage } from './pages/finance/FinancePage';
 import { AIIntelligencePage } from './pages/ai/AIIntelligencePage';
 import { ReportsPage } from './pages/reports/ReportsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
+import { ProfilePage } from './pages/settings/ProfilePage';
+import { UsersManagementPage } from './pages/settings/UsersManagementPage';
 
 export function App() {
   return (
@@ -25,6 +28,7 @@ export function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
           <Route
             path="/"
@@ -46,6 +50,15 @@ export function App() {
             <Route path="finance" element={<FinancePage />} />
             <Route path="ai" element={<AIIntelligencePage />} />
             <Route path="reports" element={<ReportsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route
+              path="users"
+              element={
+                <ProtectedRoute allowedRoles={['CLUSTER_ADMIN']}>
+                  <UsersManagementPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
 
