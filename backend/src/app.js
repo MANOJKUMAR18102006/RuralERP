@@ -3,6 +3,8 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
+import { connectDB } from './config/db.js';
 import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import clusterRoutes from './routes/clusterRoutes.js';
@@ -55,6 +57,18 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Ensure MongoDB is connected on serverless cold starts (e.g. Vercel)
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState === 0 && process.env.MONGODB_URI) {
+    try {
+      await connectDB();
+    } catch (err) {
+      return res.status(500).json({ success: false, message: 'Database connection failed.' });
+    }
+  }
+  next();
+});
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
