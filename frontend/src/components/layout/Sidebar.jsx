@@ -23,9 +23,11 @@ import {
 export const navItems = [
   { label: 'Overview', path: '/', icon: LayoutDashboard },
   { label: 'Orders', path: '/orders', icon: ShoppingBag },
+  { label: 'Customers', path: '/customers', icon: Users },
   { label: 'Products', path: '/products', icon: Package },
   { label: 'Inventory', path: '/inventory', icon: Boxes },
   { label: 'Procurement', path: '/procurement', icon: Truck },
+  { label: 'Suppliers', path: '/suppliers', icon: Truck },
   { label: 'Production', path: '/production', icon: Factory },
   { label: 'Quality Control', path: '/quality', icon: ShieldCheck },
   { label: 'Artisans', path: '/artisans', icon: Users },

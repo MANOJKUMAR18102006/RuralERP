@@ -7,9 +7,16 @@ import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { OrdersPage } from './pages/orders/OrdersPage';
+import { OrderDetailsPage } from './pages/orders/OrderDetailsPage';
+import { CustomersPage } from './pages/orders/CustomersPage';
 import { ProductsPage } from './pages/products/ProductsPage';
+import { ProductDetailsPage } from './pages/products/ProductDetailsPage';
 import { InventoryPage } from './pages/inventory/InventoryPage';
+import { MaterialDetailsPage } from './pages/inventory/MaterialDetailsPage';
+import { StockTransactionsPage } from './pages/inventory/StockTransactionsPage';
 import { ProcurementPage } from './pages/procurement/ProcurementPage';
+import { PurchaseOrderDetailsPage } from './pages/procurement/PurchaseOrderDetailsPage';
+import { SuppliersPage } from './pages/procurement/SuppliersPage';
 import { ProductionPage } from './pages/production/ProductionPage';
 import { QualityPage } from './pages/quality/QualityPage';
 import { ArtisansPage } from './pages/artisans/ArtisansPage';
@@ -40,9 +47,16 @@ export function App() {
           >
             <Route index element={<DashboardPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/:id" element={<OrderDetailsPage />} />
+            <Route path="customers" element={<CustomersPage />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="products/:id" element={<ProductDetailsPage />} />
             <Route path="inventory" element={<InventoryPage />} />
+            <Route path="inventory/transactions" element={<StockTransactionsPage />} />
+            <Route path="inventory/:id" element={<MaterialDetailsPage />} />
             <Route path="procurement" element={<ProcurementPage />} />
+            <Route path="procurement/:id" element={<PurchaseOrderDetailsPage />} />
+            <Route path="suppliers" element={<SuppliersPage />} />
             <Route path="production" element={<ProductionPage />} />
             <Route path="quality" element={<QualityPage />} />
             <Route path="artisans" element={<ArtisansPage />} />
