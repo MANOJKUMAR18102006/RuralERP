@@ -84,6 +84,27 @@ export const updateSupplier = async (req, res) => {
   }
 };
 
+export const deleteSupplier = async (req, res) => {
+  try {
+    const supplier = await Supplier.findOneAndDelete({
+      _id: req.params.id,
+      cluster: req.clusterId,
+    });
+    if (!supplier) {
+      return res.status(404).json({ success: false, message: 'Supplier not found.' });
+    }
+    return res.status(200).json({
+      success: true,
+      message: 'Supplier deleted successfully.',
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to delete supplier.',
+    });
+  }
+};
+
 // --- Purchase Orders ---
 export const listPurchaseOrders = async (req, res) => {
   try {

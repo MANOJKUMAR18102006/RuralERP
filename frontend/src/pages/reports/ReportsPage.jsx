@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import api from '../../services/api';
 import { PageHeader } from '../../components/common/PageHeader';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { DataTable } from '../../components/common/DataTable';
 import { LoadingState } from '../../components/common/LoadingState';
 
 const REPORT_TYPES = [
@@ -53,6 +54,29 @@ export function ReportsPage() {
     URL.revokeObjectURL(url);
   };
 
+  const formatCell = (val) => {
+    if (val === null || val === undefined) return '—';
+    if (typeof val === 'object') {
+      return val.name || val.orderNumber || val.planNumber || val.materialName || JSON.stringify(val);
+    }
+    if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(val)) {
+      return new Date(val).toLocaleDateString('en-IN');
+    }
+    return String(val);
+  };
+
+  const columns =
+    rows.length > 0
+      ? Object.keys(rows[0])
+          .filter((k) => !['_id', '__v', 'cluster', 'updatedAt', 'items', 'taskIds', 'attendanceIds'].includes(k))
+          .slice(0, 7)
+          .map((k) => ({
+            key: k,
+            label: k.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase()),
+            render: (row) => formatCell(row[k]),
+          }))
+      : [];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -98,11 +122,13 @@ export function ReportsPage() {
         ) : rows.length === 0 ? (
           <p className="py-10 text-center text-sm text-charcoal-muted">No records found for this report.</p>
         ) : (
-          <p className="text-sm text-charcoal">
-            Loaded <span className="font-semibold text-forest-800">{rows.length}</span> record(s) for{' '}
-            <span className="font-semibold">{REPORT_TYPES.find((r) => r.value === type)?.label}</span>.
-            Click <strong>Export CSV</strong> to download.
-          </p>
+          <div className="space-y-4">
+            <p className="text-sm text-charcoal">
+              Showing <span className="font-semibold text-forest-800">{rows.length}</span> record(s) for{' '}
+              <span className="font-semibold">{REPORT_TYPES.find((r) => r.value === type)?.label}</span>.
+            </p>
+            <DataTable columns={columns} data={rows} emptyMessage="No records found." />
+          </div>
         )}
       </div>
     </div>

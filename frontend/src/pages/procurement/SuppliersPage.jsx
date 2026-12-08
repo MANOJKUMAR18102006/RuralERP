@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit2 } from 'lucide-react';
+import { Plus, Edit2, Trash2 } from 'lucide-react';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { PageHeader } from '../../components/common/PageHeader';
 import { SearchBar } from '../../components/common/SearchBar';
 import { DataTable } from '../../components/common/DataTable';
@@ -20,6 +21,8 @@ const EMPTY_SUPPLIER = {
 };
 
 export function SuppliersPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'CLUSTER_ADMIN';
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -90,6 +93,15 @@ export function SuppliersPage() {
     }
   };
 
+  const handleDelete = async (s) => {
+    try {
+      await api.delete(`/procurement/suppliers/${s._id}`);
+      fetchSuppliers();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to delete supplier.');
+    }
+  };
+
   const columns = [
     { key: 'name', label: 'Supplier Name', cellClassName: 'font-medium text-charcoal' },
     { key: 'contactPerson', label: 'Contact Person' },
@@ -104,14 +116,26 @@ export function SuppliersPage() {
       key: 'actions',
       label: 'Actions',
       render: (row) => (
-        <button
-          type="button"
-          onClick={() => openEdit(row)}
-          className="rounded-md p-1.5 text-charcoal-light hover:bg-beige-100 hover:text-forest-800"
-          title="Edit supplier"
-        >
-          <Edit2 className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => openEdit(row)}
+            className="rounded-md p-1.5 text-charcoal-light hover:bg-beige-100 hover:text-forest-800"
+            title="Edit supplier"
+          >
+            <Edit2 className="h-4 w-4" />
+          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => handleDelete(row)}
+              className="rounded-md p-1.5 text-charcoal-light hover:bg-red-50 hover:text-red-600"
+              title="Delete supplier"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       ),
     },
   ];

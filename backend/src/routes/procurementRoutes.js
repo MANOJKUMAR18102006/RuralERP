@@ -3,6 +3,7 @@ import {
   listSuppliers,
   createSupplier,
   updateSupplier,
+  deleteSupplier,
   listPurchaseOrders,
   getPurchaseOrderById,
   createPurchaseOrder,
@@ -17,6 +18,7 @@ router.use(authenticate);
 router.get('/suppliers', listSuppliers);
 router.post('/suppliers', authorizeRoles('CLUSTER_ADMIN', 'INVENTORY_MANAGER'), createSupplier);
 router.put('/suppliers/:id', authorizeRoles('CLUSTER_ADMIN', 'INVENTORY_MANAGER'), updateSupplier);
+router.delete('/suppliers/:id', authorizeRoles('CLUSTER_ADMIN'), deleteSupplier);
 
 router.get('/purchase-orders', listPurchaseOrders);
 router.get('/purchase-orders/:id', getPurchaseOrderById);
