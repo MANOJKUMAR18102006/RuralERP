@@ -4,6 +4,7 @@ import FinancialTransaction from '../models/FinancialTransaction.js';
 import WageRecord from '../models/WageRecord.js';
 import Order from '../models/Order.js';
 import PurchaseOrder from '../models/PurchaseOrder.js';
+import { recordAuditLog } from './auditController.js';
 
 export const getFinancialDashboard = async (req, res) => {
   try {
@@ -121,6 +122,15 @@ export const recordWagePayment = async (req, res) => {
       description: `Artisan wage payment (${wage.wageType})`,
       performedBy: req.user._id,
       cluster: req.clusterId,
+    });
+
+    await recordAuditLog({
+      cluster: req.clusterId,
+      user: req.user,
+      action: 'RECORD_PAYMENT',
+      entity: 'Payment',
+      entityId: payment._id.toString(),
+      summary: `Paid ₹${wage.totalAmount} (${wage.wageType})`,
     });
 
     return res.status(201).json({

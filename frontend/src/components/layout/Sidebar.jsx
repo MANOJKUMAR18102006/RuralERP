@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
@@ -15,6 +16,7 @@ import {
   BarChart3,
   Settings,
   UserCog,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   Leaf,
@@ -37,12 +39,14 @@ export const navItems = [
   { label: 'Finance', path: '/finance', icon: Wallet, roles: ['CLUSTER_ADMIN', 'ACCOUNTANT'] },
   { label: 'AI Intelligence', path: '/ai', icon: Sparkles, roles: ['CLUSTER_ADMIN'] },
   { label: 'Reports', path: '/reports', icon: BarChart3, roles: ['CLUSTER_ADMIN', 'ACCOUNTANT', 'PRODUCTION_SUPERVISOR', 'INVENTORY_MANAGER'] },
+  { label: 'Audit Logs', path: '/audit-logs', icon: ClipboardList, roles: ['CLUSTER_ADMIN'] },
   { label: 'User Management', path: '/users', icon: UserCog, roles: ['CLUSTER_ADMIN'] },
   { label: 'Settings', path: '/settings', icon: Settings, roles: ['CLUSTER_ADMIN'] },
 ];
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const visibleNavItems = navItems.filter((item) => !item.roles || item.roles.includes(user?.role));
   return (
     <>
@@ -116,7 +120,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
                 }
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                {!collapsed && <span className="truncate">{t(`nav.${item.label}`, item.label)}</span>}
               </NavLink>
             );
           })}

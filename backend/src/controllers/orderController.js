@@ -1,6 +1,8 @@
 import Order, { ORDER_STATUSES, PAYMENT_STATUSES } from '../models/Order.js';
 import Product from '../models/Product.js';
 import Inventory from '../models/Inventory.js';
+import { createNotification } from './notificationController.js';
+import { recordAuditLog } from './auditController.js';
 
 const computeMaterialRequirements = async (items, clusterId) => {
   const productIds = items.map((i) => i.product._id || i.product);
@@ -156,6 +158,21 @@ export const createOrder = async (req, res) => {
     const populated = await Order.findById(order._id)
       .populate('customer', 'name phone')
       .populate('items.product', 'name sku unit');
+
+    await createNotification({
+      cluster: req.clusterId,
+      type: 'NEW_ORDER',
+      title: 'New Customer Order',
+      message: `Order ${order.orderNumber} created for ₹${order.totalAmount}.`,
+    });
+    await recordAuditLog({
+      cluster: req.clusterId,
+      user: req.user,
+      action: 'CREATE_ORDER',
+      entity: 'Order',
+      entityId: order.orderNumber,
+      summary: `Created order ${order.orderNumber} (₹${order.totalAmount})`,
+    });
 
     return res.status(201).json({
       success: true,

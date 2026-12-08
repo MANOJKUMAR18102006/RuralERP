@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable } from '../../components/common/DataTable';
@@ -7,6 +8,7 @@ import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { LoadingState } from '../../components/common/LoadingState';
 
 export function ArtisanDashboardPage() {
+  const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -72,13 +74,13 @@ export function ArtisanDashboardPage() {
           <PrimaryButton
             onClick={() => handleCompleteTask(r)}
             loading={updatingId === r._id}
-            className="px-3 py-1 text-xs"
+            className="min-h-[40px] px-4 py-2 text-sm"
           >
-            Mark Complete
+            {t('artisan.markComplete')}
           </PrimaryButton>
         ) : (
           <span className="text-xs font-medium text-forest-700">
-            {r.isApproved ? 'Approved' : 'Awaiting Approval'}
+            {r.isApproved ? t('artisan.approved') : t('artisan.awaitingApproval')}
           </span>
         ),
     },
@@ -115,21 +117,21 @@ export function ArtisanDashboardPage() {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div className="rounded-xl border border-gray-200/80 bg-white p-4 shadow-card">
-          <p className="text-xs font-medium text-charcoal-muted">Assigned Tasks</p>
+          <p className="text-xs font-medium text-charcoal-muted">{t('artisan.assignedTasks')}</p>
           <p className="mt-1 text-2xl font-semibold text-charcoal">{data.summary.assignedCount}</p>
         </div>
         <div className="rounded-xl border border-gray-200/80 bg-white p-4 shadow-card">
-          <p className="text-xs font-medium text-charcoal-muted">Completed Tasks</p>
+          <p className="text-xs font-medium text-charcoal-muted">{t('artisan.completedTasks')}</p>
           <p className="mt-1 text-2xl font-semibold text-forest-800">{data.summary.completedCount}</p>
         </div>
         <div className="rounded-xl border border-gray-200/80 bg-white p-4 shadow-card">
-          <p className="text-xs font-medium text-charcoal-muted">Total Earned</p>
+          <p className="text-xs font-medium text-charcoal-muted">{t('artisan.totalEarned')}</p>
           <p className="mt-1 text-2xl font-semibold text-charcoal">
             ₹{Number(data.summary.totalEarned).toLocaleString('en-IN')}
           </p>
         </div>
         <div className="rounded-xl border border-gray-200/80 bg-white p-4 shadow-card">
-          <p className="text-xs font-medium text-charcoal-muted">Total Paid</p>
+          <p className="text-xs font-medium text-charcoal-muted">{t('artisan.totalPaid')}</p>
           <p className="mt-1 text-2xl font-semibold text-forest-700">
             ₹{Number(data.summary.totalPaid).toLocaleString('en-IN')}
           </p>
@@ -137,12 +139,12 @@ export function ArtisanDashboardPage() {
       </div>
 
       <div className="rounded-xl border border-gray-200/80 bg-white p-5 shadow-card">
-        <h2 className="mb-4 text-base font-semibold text-charcoal">My Assigned Tasks</h2>
+        <h2 className="mb-4 text-base font-semibold text-charcoal">{t('artisan.myTasks')}</h2>
         <DataTable columns={taskColumns} data={data.tasks} emptyMessage="No tasks assigned to you yet." />
       </div>
 
       <div className="rounded-xl border border-gray-200/80 bg-white p-5 shadow-card">
-        <h2 className="mb-4 text-base font-semibold text-charcoal">Earned Wages & Payment History</h2>
+        <h2 className="mb-4 text-base font-semibold text-charcoal">{t('artisan.wagesHistory')}</h2>
         <DataTable columns={wageColumns} data={data.wages} emptyMessage="No wage records yet." />
       </div>
     </div>
