@@ -31,6 +31,7 @@ export const navItems = [
   { label: 'Production', path: '/production', icon: Factory },
   { label: 'Quality Control', path: '/quality', icon: ShieldCheck },
   { label: 'Artisans', path: '/artisans', icon: Users },
+  { label: 'My Workspace', path: '/artisan-dashboard', icon: LayoutDashboard },
   { label: 'Attendance', path: '/attendance', icon: CalendarCheck },
   { label: 'Finance', path: '/finance', icon: Wallet },
   { label: 'AI Intelligence', path: '/ai', icon: Sparkles },

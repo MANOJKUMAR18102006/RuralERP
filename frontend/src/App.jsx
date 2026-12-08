@@ -20,6 +20,7 @@ import { SuppliersPage } from './pages/procurement/SuppliersPage';
 import { ProductionPage } from './pages/production/ProductionPage';
 import { QualityPage } from './pages/quality/QualityPage';
 import { ArtisansPage } from './pages/artisans/ArtisansPage';
+import { ArtisanDashboardPage } from './pages/artisans/ArtisanDashboardPage';
 import { AttendancePage } from './pages/attendance/AttendancePage';
 import { FinancePage } from './pages/finance/FinancePage';
 import { AIIntelligencePage } from './pages/ai/AIIntelligencePage';
@@ -60,6 +61,14 @@ export function App() {
             <Route path="production" element={<ProductionPage />} />
             <Route path="quality" element={<QualityPage />} />
             <Route path="artisans" element={<ArtisansPage />} />
+            <Route
+              path="artisan-dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['ARTISAN']}>
+                  <ArtisanDashboardPage />
+                </ProtectedRoute>
+              }
+            />
             <Route path="attendance" element={<AttendancePage />} />
             <Route path="finance" element={<FinancePage />} />
             <Route path="ai" element={<AIIntelligencePage />} />
