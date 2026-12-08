@@ -27,6 +27,10 @@ import {
   Legend,
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
+import { SupervisorDashboard } from './SupervisorDashboard';
+import { InventoryDashboard } from './InventoryDashboard';
+import { AccountantDashboard } from './AccountantDashboard';
+import { ArtisanDashboardPage } from '../artisans/ArtisanDashboardPage';
 import { StatCard } from '../../components/common/StatCard';
 import { ChartCard } from '../../components/common/ChartCard';
 import { DataTable } from '../../components/common/DataTable';
@@ -63,6 +67,12 @@ function getGreeting() {
 
 export function DashboardPage() {
   const { user } = useAuth();
+
+  if (user?.role === 'ARTISAN') return <ArtisanDashboardPage />;
+  if (user?.role === 'PRODUCTION_SUPERVISOR') return <SupervisorDashboard />;
+  if (user?.role === 'INVENTORY_MANAGER') return <InventoryDashboard />;
+  if (user?.role === 'ACCOUNTANT') return <AccountantDashboard />;
+
   const [orderSearch, setOrderSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 

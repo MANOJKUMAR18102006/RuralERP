@@ -14,6 +14,10 @@ import productionRoutes from './routes/productionRoutes.js';
 import artisanRoutes from './routes/artisanRoutes.js';
 import attendanceRoutes from './routes/attendanceRoutes.js';
 import wageRoutes from './routes/wageRoutes.js';
+import qualityRoutes from './routes/qualityRoutes.js';
+import financeRoutes from './routes/financeRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 
 const app = express();
 
@@ -40,6 +44,10 @@ app.use('/api/production', productionRoutes);
 app.use('/api/artisans', artisanRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/wages', wageRoutes);
+app.use('/api/quality', qualityRoutes);
+app.use('/api/finance', financeRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.get('/', (req, res) => {
   res.json({

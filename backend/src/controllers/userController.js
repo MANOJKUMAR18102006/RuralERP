@@ -5,7 +5,7 @@ import { ensureSameCluster } from '../middleware/authMiddleware.js';
 export const listUsers = async (req, res) => {
   try {
     const { search, role, status } = req.query;
-    const query = { cluster: req.clusterId };
+    const query = { cluster: req.clusterId, _id: { $ne: req.user._id } };
 
     if (role && role !== 'ALL' && USER_ROLES.includes(role)) {
       query.role = role;
