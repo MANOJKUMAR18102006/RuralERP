@@ -44,7 +44,7 @@ export function RegisterPage() {
             label="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Rajeshwari Devi"
+            placeholder="e.g. Manojkumar"
             required
           />
           <FormInput

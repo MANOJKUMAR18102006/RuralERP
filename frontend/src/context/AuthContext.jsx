@@ -4,8 +4,8 @@ const AuthContext = createContext(null);
 
 const DEFAULT_USER = {
   id: 'usr-001',
-  name: 'Rajeshwari Devi',
-  email: 'rajeshwari@ruralerp.org',
+  name: 'Manojkumar',
+  email: 'manoj@ruralerp.org',
   role: 'Cluster Admin',
   clusterName: 'Kutch Handloom & Craft Cluster',
   avatarInitials: 'RD',
