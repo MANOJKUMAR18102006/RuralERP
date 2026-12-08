@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -21,26 +22,28 @@ import {
 } from 'lucide-react';
 
 export const navItems = [
-  { label: 'Overview', path: '/', icon: LayoutDashboard },
-  { label: 'Orders', path: '/orders', icon: ShoppingBag },
-  { label: 'Customers', path: '/customers', icon: Users },
-  { label: 'Products', path: '/products', icon: Package },
-  { label: 'Inventory', path: '/inventory', icon: Boxes },
-  { label: 'Procurement', path: '/procurement', icon: Truck },
-  { label: 'Suppliers', path: '/suppliers', icon: Truck },
-  { label: 'Production', path: '/production', icon: Factory },
-  { label: 'Quality Control', path: '/quality', icon: ShieldCheck },
-  { label: 'Artisans', path: '/artisans', icon: Users },
-  { label: 'My Workspace', path: '/artisan-dashboard', icon: LayoutDashboard },
-  { label: 'Attendance', path: '/attendance', icon: CalendarCheck },
-  { label: 'Finance', path: '/finance', icon: Wallet },
-  { label: 'AI Intelligence', path: '/ai', icon: Sparkles },
-  { label: 'Reports', path: '/reports', icon: BarChart3 },
-  { label: 'User Management', path: '/users', icon: UserCog },
-  { label: 'Settings', path: '/settings', icon: Settings },
+  { label: 'Overview', path: '/', icon: LayoutDashboard, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR', 'INVENTORY_MANAGER', 'ARTISAN', 'ACCOUNTANT'] },
+  { label: 'Orders', path: '/orders', icon: ShoppingBag, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR', 'ACCOUNTANT'] },
+  { label: 'Customers', path: '/customers', icon: Users, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR', 'ACCOUNTANT'] },
+  { label: 'Products', path: '/products', icon: Package, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR'] },
+  { label: 'Inventory', path: '/inventory', icon: Boxes, roles: ['CLUSTER_ADMIN', 'INVENTORY_MANAGER', 'PRODUCTION_SUPERVISOR'] },
+  { label: 'Procurement', path: '/procurement', icon: Truck, roles: ['CLUSTER_ADMIN', 'INVENTORY_MANAGER'] },
+  { label: 'Suppliers', path: '/suppliers', icon: Truck, roles: ['CLUSTER_ADMIN', 'INVENTORY_MANAGER'] },
+  { label: 'Production', path: '/production', icon: Factory, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR'] },
+  { label: 'Quality Control', path: '/quality', icon: ShieldCheck, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR'] },
+  { label: 'Artisans', path: '/artisans', icon: Users, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR'] },
+  { label: 'My Workspace', path: '/artisan-dashboard', icon: LayoutDashboard, roles: ['ARTISAN'] },
+  { label: 'Attendance', path: '/attendance', icon: CalendarCheck, roles: ['CLUSTER_ADMIN', 'PRODUCTION_SUPERVISOR'] },
+  { label: 'Finance', path: '/finance', icon: Wallet, roles: ['CLUSTER_ADMIN', 'ACCOUNTANT'] },
+  { label: 'AI Intelligence', path: '/ai', icon: Sparkles, roles: ['CLUSTER_ADMIN'] },
+  { label: 'Reports', path: '/reports', icon: BarChart3, roles: ['CLUSTER_ADMIN', 'ACCOUNTANT', 'PRODUCTION_SUPERVISOR', 'INVENTORY_MANAGER'] },
+  { label: 'User Management', path: '/users', icon: UserCog, roles: ['CLUSTER_ADMIN'] },
+  { label: 'Settings', path: '/settings', icon: Settings, roles: ['CLUSTER_ADMIN'] },
 ];
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
+  const { user } = useAuth();
+  const visibleNavItems = navItems.filter((item) => !item.roles || item.roles.includes(user?.role));
   return (
     <>
       {mobileOpen && (
@@ -95,7 +98,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile
 
         {/* Navigation */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main Navigation">
-          {navItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
