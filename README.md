@@ -6,65 +6,50 @@ RuralERP is a full-stack, multi-cluster, AI-powered Rural Manufacturing ERP plat
 
 ---
 
-## Technology Stack
-
-- **Frontend:** React 18, Vite, Tailwind CSS, React Router DOM, Axios, Recharts, Lucide React
-- **Backend:** Node.js, Express.js, MongoDB, Mongoose, JWT (HTTP-only cookies + Bearer), bcrypt
-- **AI Service:** Python, FastAPI, Pandas, Scikit-learn, Google Gemini API
+## Problem Statement
+Rural manufacturing clusters and artisan collectives often rely on fragmented paper ledgers for orders, raw material stock, artisan attendance, piece-rate wages, and quality control—leading to material shortages, delayed deliveries, and opaque finances. **RuralERP** digitizes the entire end-to-end workflow with strict multi-cluster isolation, role-based access control, bilingual English/Tamil support, and grounded AI decision support.
 
 ---
 
-## Project Structure
+## Architecture & Technology Stack
+- **Frontend:** React 18, Vite, Tailwind CSS, React Router DOM, Axios, Recharts, Lucide React, `i18next` (English & Tamil)
+- **Backend:** Node.js, Express.js, MongoDB, Mongoose, JWT (HTTP-only cookies + Bearer), `bcrypt`, `helmet`, `express-rate-limit`
+- **AI Service:** Python, FastAPI, Pandas, Scikit-learn, Google Gemini API (secured via `X-Internal-Key` behind Express)
 
 ```
 RuralERP/
 ├── frontend/          # React + Vite + Tailwind CSS application
-├── backend/           # Node.js + Express + MongoDB REST API
+├── backend/           # Node.js + Express + MongoDB REST API + Vitest suite
 ├── ai-service/        # Python + FastAPI AI & Predictive Analytics microservice
-├── docs/              # Documentation
+├── docs/              # Deployment & architecture guides
 └── uploads/           # Uploaded assets & documents
 ```
 
 ---
 
-## Implemented Modules (Phases 1 – 6)
-
-1. **Authentication, Multi-Cluster & RBAC**
-   - 5 roles: `CLUSTER_ADMIN`, `PRODUCTION_SUPERVISOR`, `INVENTORY_MANAGER`, `ARTISAN`, `ACCOUNTANT`
-   - Role-specific dashboards and role-filtered sidebar navigation
-   - Cluster isolation on all backend queries, user management, and profile/password management
-2. **Core ERP Operations**
-   - **Products & BOM:** Product catalogue, categories, pricing, and raw material recipes
-   - **Customers & Orders:** Customer directory, multi-item orders, and raw material feasibility checks before confirmation
-   - **Inventory & Procurement:** Raw material stock, immutable `InventoryTransaction` audit trail, low-stock alerts, suppliers, and purchase order receiving
-3. **Production, Artisans & Attendance**
-   - Production plans from confirmed orders, task assignment, progress tracking, approval, and reassignment audit trail
-   - Artisan profiles, skills, daily attendance (with duplicate prevention), and configurable wage calculation (`DAILY`, `HOURLY`, `PIECE_RATE`)
-4. **Quality Control, Finance & Reports**
-   - Quality inspections, defect tracking, and `FinishedGoods` stock release (only approved quantities) with dispatch validation
-   - Financial dashboard (cash received vs. outstanding receivables), duplicate-payment-protected wage payouts, expenses, and financial ledger
-   - 7 operational/financial reports with date filters and CSV export
-5. **AI Intelligence & Predictive Analytics**
-   - **Demand Forecasting:** Scikit-learn Ridge Regression on monthly aggregated orders
-   - **Material Prediction:** BOM-based net requirement & purchase suggestions with configurable wastage %
-   - **Production Optimization:** Workload-aware artisan assignment proposals with supervisor approval
-   - **Order Delay Risk:** Explainable risk scoring (`LOW` / `MEDIUM` / `HIGH`)
-   - **Gemini AI Assistant:** Natural-language Q&A grounded in authorized cluster data
+## Key Features & API Overview
+- **Auth, Multi-Cluster & RBAC (`/api/auth`, `/api/clusters`, `/api/users`)**: 5 roles (`CLUSTER_ADMIN`, `PRODUCTION_SUPERVISOR`, `INVENTORY_MANAGER`, `ARTISAN`, `ACCOUNTANT`) with dedicated dashboards and cluster-isolated queries.
+- **Core ERP (`/api/products`, `/api/customers`, `/api/orders`, `/api/inventory`, `/api/procurement`)**: BOM recipes, order feasibility checks, immutable `InventoryTransaction` audit trail, and PO receiving.
+- **Production & Workforce (`/api/production`, `/api/artisans`, `/api/attendance`, `/api/wages`)**: Production plans, task assignment, approval, duplicate-free attendance, and `DAILY` / `HOURLY` / `PIECE_RATE` wage calculation.
+- **Quality, Finance & Reports (`/api/quality`, `/api/finance`, `/api/reports`)**: QC inspections releasing `FinishedGoods`, dispatch stock validation, duplicate-payment-protected wage payouts, expenses, and 7 CSV-exportable reports.
+- **AI Intelligence (`/api/ai/*`)**: Demand forecasting (Ridge Regression), BOM material prediction, workload-aware production optimization, delay risk scoring, and Gemini Business Assistant.
+- **Notifications & Audit Logs (`/api/notifications`, `/api/audit-logs`)**: Real-time alerts and immutable operation logs.
 
 ---
 
-## Running Each Service (PowerShell)
+## Local Setup (PowerShell)
 
-### 1. Backend (Node.js + Express + MongoDB)
+### 1. Backend
 ```powershell
 cd backend
 Copy-Item .env.example .env
 npm install
+npm run seed   # Optional: seeds Kutch Handloom Cluster (KUTCH-01)
 npm run dev
 ```
-Runs at `http://localhost:5000`. Ensure MongoDB is running locally (`mongodb://localhost:27017/ruralerp`) or update `MONGODB_URI` in `backend/.env`.
+Runs at `http://localhost:5000`. Run tests with `npm test`.
 
-### 2. Frontend (React + Vite)
+### 2. Frontend
 ```powershell
 cd frontend
 Copy-Item .env.example .env
@@ -73,12 +58,24 @@ npm run dev
 ```
 Runs at `http://localhost:5173`.
 
-### 3. AI Service (Python + FastAPI)
+### 3. AI Service
 ```powershell
 cd ai-service
 Copy-Item .env.example .env
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
-Runs at `http://localhost:8000` (API docs at `http://localhost:8000/docs`).
-Add `GEMINI_API_KEY` to `ai-service/.env` to enable live Gemini responses.
+Runs at `http://localhost:8000`.
+
+---
+
+## Hackathon Demo Scenario (`KUTCH-01`)
+After running `npm run seed` in `backend/`, log in with password `password123`:
+1. **Cluster Admin** (`admin@kutch.org`): View live KPIs and `ORD-2026-1001`.
+2. **Inventory Manager** (`inventory@kutch.org`): Inspect low-stock `YARN-01` and create/receive a PO.
+3. **Production Supervisor** (`supervisor@kutch.org`): Create a Production Plan, assign tasks, approve work, and record QC Inspection.
+4. **Artisan** (`artisan@kutch.org`): View mobile-friendly **My Workspace**, mark task complete, and view earned wages.
+5. **Accountant** (`accountant@kutch.org`): Record artisan wage payment and view financial ledger.
+6. **AI Intelligence**: Run Demand Forecast, Material Prediction, Delay Risk, and ask the Gemini Assistant.
+
+See [docs/DEPLOYMENT.md](file:///c:/Users/manoj/projects/RuralERP/docs/DEPLOYMENT.md) for production deployment steps.

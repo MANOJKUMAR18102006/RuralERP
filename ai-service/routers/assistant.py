@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from utils.auth import verify_internal_key
-from services.gemini_service import ask_business_assistant
+from services.groq_service import ask_business_assistant
 
 router = APIRouter(dependencies=[Depends(verify_internal_key)])
 
