@@ -2,12 +2,8 @@ import Product from '../models/Product.js';
 
 export const listProducts = async (req, res) => {
   try {
-    const { search, category, includeArchived } = req.query;
+    const { search, category } = req.query;
     const query = { cluster: req.clusterId };
-
-    if (includeArchived !== 'true') {
-      query.isArchived = false;
-    }
 
     if (category && category !== 'ALL') {
       query.category = category;
@@ -22,7 +18,7 @@ export const listProducts = async (req, res) => {
       .populate('requiredMaterials.material', 'materialName materialCode unit availableQuantity')
       .sort({ createdAt: -1 });
 
-    const categories = await Product.distinct('category', { cluster: req.clusterId, isArchived: false });
+    const categories = await Product.distinct('category', { cluster: req.clusterId });
 
     return res.status(200).json({
       success: true,
@@ -151,25 +147,17 @@ export const updateProduct = async (req, res) => {
   }
 };
 
-export const archiveProduct = async (req, res) => {
+export const deleteProduct = async (req, res) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, cluster: req.clusterId });
+    const product = await Product.findOneAndDelete({ _id: req.params.id, cluster: req.clusterId });
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found.' });
     }
-
-    product.isArchived = !product.isArchived;
-    await product.save();
-
-    return res.status(200).json({
-      success: true,
-      message: product.isArchived ? 'Product archived.' : 'Product restored.',
-      product,
-    });
+    return res.status(200).json({ success: true, message: 'Product deleted.' });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      message: error.message || 'Failed to archive product.',
+      message: error.message || 'Failed to delete product.',
     });
   }
 };

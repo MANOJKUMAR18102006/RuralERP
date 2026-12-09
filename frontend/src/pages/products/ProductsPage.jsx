@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Edit2, Archive, Eye } from 'lucide-react';
+import { Plus, Edit2, Trash2, Eye } from 'lucide-react';
 import api from '../../services/api';
 import { PageHeader } from '../../components/common/PageHeader';
 import { SearchBar } from '../../components/common/SearchBar';
@@ -128,12 +128,13 @@ export function ProductsPage() {
     }
   };
 
-  const handleArchive = async (p) => {
+  const handleDelete = async (p) => {
+    if (!window.confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
     try {
-      await api.patch(`/products/${p._id}/archive`);
+      await api.delete(`/products/${p._id}`);
       fetchProducts();
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to archive product.');
+      setError(err.response?.data?.message || 'Failed to delete product.');
     }
   };
 
@@ -169,11 +170,11 @@ export function ProductsPage() {
           </button>
           <button
             type="button"
-            onClick={() => handleArchive(row)}
-            className="rounded-md p-1.5 text-charcoal-light hover:bg-beige-100 hover:text-amber-700"
-            title="Archive product"
+            onClick={() => handleDelete(row)}
+            className="rounded-md p-1.5 text-charcoal-light hover:bg-red-50 hover:text-red-600"
+            title="Delete product"
           >
-            <Archive className="h-4 w-4" />
+            <Trash2 className="h-4 w-4" />
           </button>
         </div>
       ),
