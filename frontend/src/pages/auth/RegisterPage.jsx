@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Leaf, UserPlus } from 'lucide-react';
+import { Leaf, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { useAuth, ROLES, ROLE_LABELS } from '../../context/AuthContext';
 import { FormInput } from '../../components/common/FormInput';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
@@ -21,6 +21,7 @@ export function RegisterPage() {
   const [villageUnit, setVillageUnit] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -121,15 +122,25 @@ export function RegisterPage() {
               placeholder="Enter your email"
               required
             />
-            <FormInput
-              id="password"
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min. 6 characters"
-              required
-            />
+            <div className="relative">
+              <FormInput
+                id="password"
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Min. 6 characters"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3 top-9 text-charcoal-muted hover:text-charcoal"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {mode === 'new_cluster' ? (

@@ -64,7 +64,5 @@ const clusterSchema = new mongoose.Schema(
   }
 );
 
-clusterSchema.index({ code: 1 }, { unique: true });
-
 const Cluster = mongoose.model('Cluster', clusterSchema);
 export default Cluster;

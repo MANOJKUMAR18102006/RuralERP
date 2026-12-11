@@ -24,9 +24,10 @@ def ask_business_assistant(question: str, context: dict) -> dict:
             model_name = os.getenv("GROQ_MODEL", "").strip()
             if not model_name:
                 models = client.models.list().data
+                EXCLUDED = ("whisper", "guard", "canopylabs", "tts", "vision")
                 chat_models = [
                     m.id for m in models
-                    if "whisper" not in m.id.lower() and "guard" not in m.id.lower()
+                    if not any(x in m.id.lower() for x in EXCLUDED)
                 ]
                 model_name = chat_models[0] if chat_models else "llama-3.1-8b-instant"
 
